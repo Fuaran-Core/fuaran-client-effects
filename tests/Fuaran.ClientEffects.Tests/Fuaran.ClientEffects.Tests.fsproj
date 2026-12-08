@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     The test host: the codec held to the program specification's client-effect corpus (every round-trip vector decodes
-    and re-encodes byte-identically, every reject vector is refused for its class), and the codec's own laws. Expecto;
+    and re-encodes byte-identically, every reject vector is refused for its class), the codec's own laws, and the
+    packed package's fable/ layout (FUARAN_CLIENT_EFFECTS_PACKAGE, which run.ps1 sets after its pack stage). Expecto;
     `pwsh ./run.ps1` runs it. Setting FUARAN_PROGRAM_SPEC_CORPUS to a checkout's wire-fixtures directory adds the live
     check that the embedded copy of the corpus is the manifest's family exactly.
 -->
@@ -12,6 +13,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="PackageTests.fs" />
     <Compile Include="CodecTests.fs" />
   </ItemGroup>
   <ItemGroup>

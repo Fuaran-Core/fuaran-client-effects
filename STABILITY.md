@@ -14,9 +14,21 @@ modules.
   document and its corpus, and moves the minor version while this repository is on 0.x.
 - **A change to an existing arm's bytes** is a wire change: breaking, at a new format version.
 - **A new refusal detail, or a new function beside the existing ones,** is additive.
+- **A packaging correction** (the package's layout or metadata, with the public surface and the wire unchanged) moves
+  the patch version: a released version names one package, so even this cannot ride it.
 
 A draft slot (untagged, unpublished) carries an additive change without moving its number; a change of a higher class
 than the slot already holds advances it.
+
+## 0.1.1 — draft
+
+Untagged and unpublished. A packaging correction; the public surface, the wire form and the dependencies are 0.1.0's.
+
+- The Fable sources are packed as `fable/<name>`. 0.1.0 was packed on Linux from `PackagePath="fable\"`, where the
+  backslash is not a separator, and its entries are `fable//ClientEffect.fs` and `fable//Fuaran.ClientEffects.fsproj`
+  rather than files in a `fable/` folder. The path is now written with a forward slash (DECISIONS D7).
+- The gate packs the library and the suite checks the packed entry names: the project file and every source under
+  `fable/`, and no entry with a backslash or a doubled slash.
 
 ## 0.1.0 — released 2026-11-21 as `v0.1.0`
 

@@ -1,7 +1,7 @@
 #Requires -Version 7.0
 <#
 .SYNOPSIS
-    Check the Fuaran.ClientEffects repository: tools, formatting, build, tests and the Fable compile.
+    Check the Fuaran.ClientEffects repository: tools, formatting, build, pack, tests and the Fable compile.
 
 .DESCRIPTION
     Drop into this directory and run one command: `pwsh ./run.ps1`. Needs PowerShell 7 and the .NET SDK that
@@ -10,10 +10,13 @@
       1. tools    dotnet tool restore (Fantomas, Fable).
       2. format   fantomas --check over src/ and tests/.
       3. build    dotnet build Fuaran.ClientEffects.slnx.
-      4. tests    the Expecto suite: the program specification's client-effect corpus against the codec, and the
-                  codec's laws. Set FUARAN_PROGRAM_SPEC_CORPUS to a checkout's wire-fixtures directory to add the
-                  check that the embedded copy of the corpus is the live manifest's family.
-      5. fable    the library compiled with the repository's `fable` tool, from the sources its package ships, so a
+      4. pack     dotnet pack of the library into artifacts/pack (emptied first), and FUARAN_CLIENT_EFFECTS_PACKAGE set
+                  to the package, so stage 5 checks the entry names a Fable consumer reads.
+      5. tests    the Expecto suite: the program specification's client-effect corpus against the codec, the codec's
+                  laws, and the packed package's fable/ layout. Set FUARAN_PROGRAM_SPEC_CORPUS to a checkout's
+                  wire-fixtures directory to add the check that the embedded copy of the corpus is the live manifest's
+                  family.
+      6. fable    the library compiled with the repository's `fable` tool, from the sources its package ships, so a
                   Fable consumer compiles what this stage compiled.
 
     Every stage seeds $global:LASTEXITCODE before it runs a native command, so a stage that is skipped, or that runs
@@ -23,18 +26,22 @@
     Skip stage 2 while iterating.
 
 .PARAMETER SkipBuild
-    Skip stage 3. Stage 4 then builds what it needs itself.
+    Skip stage 3. Stages 4 and 5 then build what they need themselves.
+
+.PARAMETER SkipPack
+    Skip stage 4. Stage 5 then reports the package check as skipped.
 
 .PARAMETER SkipTests
-    Skip stage 4.
+    Skip stage 5.
 
 .PARAMETER SkipFable
-    Skip stage 5.
+    Skip stage 6.
 #>
 [CmdletBinding()]
 param(
     [switch] $SkipFormat,
     [switch] $SkipBuild,
+    [switch] $SkipPack,
     [switch] $SkipTests,
     [switch] $SkipFable
 )
@@ -82,7 +89,30 @@ else {
     Stop-OnFailure "build"
 }
 
-# 4. tests
+# 4. pack
+if ($SkipPack) {
+    Write-Skip "pack" "-SkipPack"
+}
+else {
+    Write-Stage "pack"
+    $packDir = Join-Path "artifacts" "pack"
+    if (Test-Path $packDir) { Remove-Item -Recurse -Force $packDir }
+    $global:LASTEXITCODE = 0
+    dotnet pack (Join-Path "src" "Fuaran.ClientEffects" "Fuaran.ClientEffects.fsproj") -o $packDir --nologo
+    if ($global:LASTEXITCODE -eq 0) {
+        $packages = @(Get-ChildItem -Path $packDir -Filter "*.nupkg")
+        if ($packages.Count -ne 1) {
+            Write-Host "expected one package in $packDir, found $($packages.Count)" -ForegroundColor Red
+            $global:LASTEXITCODE = 1
+        }
+        else {
+            $env:FUARAN_CLIENT_EFFECTS_PACKAGE = $packages[0].FullName
+        }
+    }
+    Stop-OnFailure "pack (src/Fuaran.ClientEffects)"
+}
+
+# 5. tests
 if ($SkipTests) {
     Write-Skip "tests" "-SkipTests"
 }
@@ -98,7 +128,7 @@ else {
     Stop-OnFailure "tests (Fuaran.ClientEffects.Tests)"
 }
 
-# 5. fable
+# 6. fable
 if ($SkipFable) {
     Write-Skip "fable" "-SkipFable"
 }

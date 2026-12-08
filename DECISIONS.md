@@ -98,3 +98,18 @@ manifest's family; unset, that check is reported as skipped, never as passed.
 **Considered: reading the corpus from a checkout in every run.** It would make the gate depend on a second repository's
 checkout being present beside this one, at an unstated version. The digests make the copy as good as the files; the live
 check is the drift probe, run when the specification moves.
+
+## D7 — The Fable source folder is packed with a forward slash, and the gate checks the packed names (2026-12-08)
+
+**Decided.** `Directory.Build.props` writes the Fable source folder as `PackagePath="fable/"`. The gate packs the
+library into `artifacts/pack` and the suite reads the package's entry names: the project file and every source of the
+library are `fable/<name>`, and no entry name contains a backslash or a doubled slash. The correction ships at 0.1.1.
+
+**The defect.** 0.1.0 was packed by the publish workflow on a Linux runner from `PackagePath="fable\"`. A backslash is
+not a path separator there, and the published entries are `fable//ClientEffect.fs` and
+`fable//Fuaran.ClientEffects.fsproj`; a Fable consumer looks for the project file and sources inside `fable/`.
+
+**The limit of the check.** Packing on Windows normalises the backslash, so on Windows the check holds the layout but
+cannot see a return to the backslash form; it fails on that form where the package is packed on Linux, and it fails
+against the published 0.1.0 package. **Considered: changing the publish workflow to run the check.** It needs no change
+for the fix to hold, so it is not part of this decision.

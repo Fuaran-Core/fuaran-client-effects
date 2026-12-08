@@ -1,6 +1,6 @@
 {
   "kind": "gateReads",
-  "_": "What this repository's gate reads and builds. The gate is verify.ps1, a pass-through to run.ps1: tool restore, a Fantomas check over src/ and tests/ (against .editorconfig and .fantomasignore), a build of the solution, the Expecto suite (which embeds its corpus copy and reads no file unless FUARAN_PROGRAM_SPEC_CORPUS is set) and a Fable compile of the library. The build reads the MSBuild props, global.json and the projects' sources; the pack-only README is read by the library project's item list.",
+  "_": "What this repository's gate reads and builds. The gate is verify.ps1, a pass-through to run.ps1: tool restore, a Fantomas check over src/ and tests/ (against .editorconfig and .fantomasignore), a build of the solution, a pack of the library into artifacts/pack (git-ignored output), the Expecto suite (which embeds its corpus copy, reads the package the pack stage wrote and the library's source file names, and reads no other file unless FUARAN_PROGRAM_SPEC_CORPUS is set) and a Fable compile of the library. The build and the pack read the MSBuild props, global.json and the projects' sources; the README is packed by the library project's item list.",
   "reads": [
     "verify.ps1",
     "run.ps1",
