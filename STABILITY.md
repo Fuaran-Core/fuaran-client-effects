@@ -20,9 +20,9 @@ modules.
 A draft slot (untagged, unpublished) carries an additive change without moving its number; a change of a higher class
 than the slot already holds advances it.
 
-## 0.1.1 — draft
+## 0.1.1 — released 2026-12-08 as `v0.1.1`
 
-Untagged and unpublished. A packaging correction; the public surface, the wire form and the dependencies are 0.1.0's.
+A packaging correction; the public surface, the wire form and the dependencies are 0.1.0's.
 
 - The Fable sources are packed as `fable/<name>`. 0.1.0 was packed on Linux from `PackagePath="fable\"`, where the
   backslash is not a separator, and its entries are `fable//ClientEffect.fs` and `fable//Fuaran.ClientEffects.fsproj`
