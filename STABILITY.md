@@ -6,8 +6,12 @@ The version record of `Fuaran.ClientEffects`. Every package of this repository s
 ## How a change moves the version
 
 The wire form is the program specification's `client-effect` document, pinned by its corpus. The public surface is
-`ClientEffect`, `NavigateTarget`, `RefusalClass`, `ClientEffectRefusal` and the `ClientEffect` and `RefusalClass`
-modules.
+`ClientEffect`, `NavigateTarget`, `RefusalClass`, `ClientEffectRefusal`, `UrlClassification` and the `ClientEffect`,
+`RefusalClass` and `Url` modules.
+
+The URL classifier's policy is part of its contract: a scheme added to a policy's allow-list, or a reading of an input
+that changes its class, changes what a client lets through, and moves the minor version while this repository is on
+0.x.
 
 - **A new arm** widens a closed vocabulary: every exhaustive match over `ClientEffect` breaks, and a decoder that
   refuses unknown arms refuses the new one. It is breaking, arrives with a new format version of the specification's
@@ -19,6 +23,20 @@ modules.
 
 A draft slot (untagged, unpublished) carries an additive change without moving its number; a change of a higher class
 than the slot already holds advances it.
+
+## 0.2.0 — draft slot (unreleased)
+
+Additive: the wire form, the eight arms and the dependencies are 0.1.1's.
+
+- `Url.classifyNavigation` and `Url.classifyDownload`, and `UrlClassification` (`SafeLocal`, `SafeRemote(scheme,
+  authority)`, `RefusedScheme scheme`): the URL a `Navigate` or `Download` effect names, classified as a browser's URL
+  parser reads it (fuaran-core#853, DECISIONS D8). C0 controls and spaces are stripped from the ends and tabs and
+  newlines from anywhere before the scheme is read; nothing is percent-decoded; the schemes are an allow-list
+  (navigation `http`, `https`, `mailto`; download `http`, `https`); and two or more leading slashes or backslashes
+  are a network-path reference, so remote.
+- The `Navigate` and `Download` arms' documentation names the classifier.
+
+Dependencies: FSharp.Core 10.1.300, Fuaran.Core.Wire 0.44.1, unchanged.
 
 ## 0.1.1 — released 2026-12-08 as `v0.1.1`
 

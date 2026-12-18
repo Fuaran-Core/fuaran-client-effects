@@ -43,6 +43,9 @@ type ClientEffect =
     /// A field rather than a second arm: `Blank` modifies the same act, go
     /// here, rather than naming a different one. A client opens a `Blank`
     /// target with `noopener,noreferrer`.
+    ///
+    /// `route` is any string on the wire. A client classifies it with
+    /// `Url.classifyNavigation` before it navigates.
     | Navigate of route: string * target: NavigateTarget
     /// Update the address bar to `route` without a reload (`history.pushState`).
     /// A client listening for `popstate` reports the popped route back to the
@@ -51,7 +54,8 @@ type ClientEffect =
     /// Move focus to the addressed node. `nodeId` is an opaque address the
     /// performing client resolves; this vocabulary does not interpret it.
     | Focus of nodeId: string
-    /// Trigger a file download of `url`, suggested filename `name`.
+    /// Trigger a file download of `url`, suggested filename `name`. A client
+    /// classifies `url` with `Url.classifyDownload` before it fetches it.
     | Download of url: string * name: string
     /// Read the body of a selected file at the addressed node with the given
     /// encoding, one of `"Text"`, `"Base64"` and `"DataUrl"`; the body is
