@@ -24,7 +24,7 @@ that changes its class, changes what a client lets through, and moves the minor 
 A draft slot (untagged, unpublished) carries an additive change without moving its number; a change of a higher class
 than the slot already holds advances it.
 
-## 0.2.0 — draft slot (unreleased)
+## 0.2.0 — released 2026-12-18 as `v0.2.0`
 
 Additive: the wire form, the eight arms and the dependencies are 0.1.1's.
 
